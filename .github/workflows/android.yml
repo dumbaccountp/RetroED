@@ -13,16 +13,8 @@ on:
 
 jobs:
   android-build:
-    name: Android ${{ matrix.abi }}
+    name: Android ARM32 and ARM64
     runs-on: ubuntu-22.04
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - abi: arm64-v8a
-            qt-arch: android_arm64_v8a
-          - abi: armeabi-v7a
-            qt-arch: android_armv7
 
     steps:
       - name: Checkout
@@ -48,7 +40,8 @@ jobs:
           version: '5.15.2'
           host: linux
           target: android
-          arch: ${{ matrix.qt-arch }}
+          # Qt 5 Android packages include the supported ARM ABIs in one kit.
+          arch: android
           cache: true
 
       - name: Generate version header
@@ -74,6 +67,6 @@ jobs:
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: RetroED-android-${{ matrix.abi }}
+          name: RetroED-android-arm32-arm64
           path: RetroEDv2/build/**/*.apk
           if-no-files-found: error
