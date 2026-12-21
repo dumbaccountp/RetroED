@@ -20,20 +20,20 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Set up Java
+      - name: Set up Java for Android SDK tools
         uses: actions/setup-java@v4
         with:
           distribution: temurin
-          # Qt 5.15.2's bundled Gradle/Android Gradle Plugin requires JDK 8.
-          java-version: '8'
+          java-version: '17'
 
       - name: Install Android SDK and NDK components
         env:
           ANDROID_HOME: /usr/local/lib/android/sdk
           ANDROID_SDK_ROOT: /usr/local/lib/android/sdk
         run: |
-          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses
-          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --install "platform-tools" "platforms;android-28" "build-tools;35.0.0" "ndk;21.3.6528147"
+          set -o pipefail
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses 2>&1 | tee "$RUNNER_TEMP/android-sdk-install.log"
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --install "platform-tools" "platforms;android-28" "build-tools;35.0.0" "ndk;21.3.6528147" 2>&1 | tee -a "$RUNNER_TEMP/android-sdk-install.log"
 
       - name: Install Qt Android
         uses: jurplel/install-qt-action@v4
@@ -51,6 +51,12 @@ jobs:
           python3 -m pip install pytz
           python3 versiongen.py "$GITHUB_SHA"
 
+      - name: Set up Java for Qt 5.15 Android packaging
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '8'
+
       - name: Build APK
         working-directory: RetroEDv2
         env:
@@ -59,13 +65,23 @@ jobs:
           ANDROID_NDK_ROOT: /usr/local/lib/android/sdk/ndk/21.3.6528147
           ANDROID_NDK_HOME: /usr/local/lib/android/sdk/ndk/21.3.6528147
         run: |
+          set -o pipefail
           mkdir -p build
           cd build
-          qmake ../RetroEDv2.pro
-          make -j2
-          make apk
+          { qmake ../RetroEDv2.pro && make -j2 && make apk; } 2>&1 | tee build-output.log
+
+      - name: Upload build diagnostics
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: RetroED-android-build-logs
+          path: |
+            ${{ runner.temp }}/android-sdk-install.log
+            RetroEDv2/build/build-output.log
+          if-no-files-found: ignore
 
       - name: Upload APK
+        if: success()
         uses: actions/upload-artifact@v4
         with:
           name: RetroED-android-arm32-arm64
