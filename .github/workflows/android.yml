@@ -32,7 +32,11 @@ jobs:
           ANDROID_SDK_ROOT: /usr/local/lib/android/sdk
         run: |
           set -o pipefail
+          # `yes` normally exits on SIGPIPE after sdkmanager accepts all licenses;
+          # inspect sdkmanager's status rather than treating that expected SIGPIPE as failure.
           yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses 2>&1 | tee "$RUNNER_TEMP/android-sdk-install.log"
+          sdkmanager_status=${PIPESTATUS[1]}
+          if [ "$sdkmanager_status" -ne 0 ]; then exit "$sdkmanager_status"; fi
           "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --install "platform-tools" "platforms;android-28" "build-tools;35.0.0" "ndk;21.3.6528147" 2>&1 | tee -a "$RUNNER_TEMP/android-sdk-install.log"
 
       - name: Install Qt Android
