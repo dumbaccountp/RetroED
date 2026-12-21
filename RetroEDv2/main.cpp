@@ -88,18 +88,25 @@ QPalette darkPal;
 
 int main(int argc, char *argv[])
 {
-    // Force to use X11 because Wayland is broke in QT 5x
-    #ifdef Q_OS_LINUX
-        qputenv("QT_QPA_PLATFORM", "xcb");
-    #endif
+    // Desktop Linux builds use X11 where available; Android must retain Qt's
+    // native Android platform plugin rather than being forced onto xcb.
+#if defined(Q_OS_LINUX) && !defined(Q_OS_ANDROID)
+    qputenv("QT_QPA_PLATFORM", "xcb");
+#endif
 
     QSurfaceFormat format = QSurfaceFormat::defaultFormat();
     format.setDepthBufferSize(24);
     format.setStencilBufferSize(8);
     format.setMajorVersion(3);
+#ifdef Q_OS_ANDROID
+    // Android exposes OpenGL ES, not desktop OpenGL's 3.3 core profile.
+    format.setMinorVersion(0);
+    format.setRenderableType(QSurfaceFormat::OpenGLES);
+#else
     format.setMinorVersion(3);
-    format.setSwapInterval(appConfig.vSync);
     format.setProfile(QSurfaceFormat::CoreProfile);
+#endif
+    format.setSwapInterval(appConfig.vSync);
 
     QSurfaceFormat::setDefaultFormat(format);
 

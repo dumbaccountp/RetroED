@@ -53,7 +53,15 @@ If you've already cloned the repo, run this command inside of the repository: `g
 - In the `RetroEDv2` project folder, run the command `python3 versiongen.py`.
 - Follow the [command line building steps](#building-from-the-command-line), or the [Qt Creator building steps](#building-using-qt-creator) if you chose to install it.
 
-### macOS
+### Android (ARM64 and ARM32)
+
+Android builds use Qt 5.15.2 for Android and the Android NDK. Install the Qt Android kits for **arm64-v8a** and **armeabi-v7a**, plus the matching NDK, SDK, and JDK through the Qt installer. Generate `version.hpp` first by running `python3 versiongen.py` from `RetroEDv2`.
+
+Open `RetroEDv2.pro` in Qt Creator and select an Android kit. Build and deploy once with the `arm64-v8a` kit and once with the `armeabi-v7a` kit; Qt Creator packages each ABI into its own APK. The project includes Android package settings and a minimal manifest in `RetroEDv2/android/`. The application requires an OpenGL ES 3.0-capable device for its scene/model viewers. Android's scoped-storage model also means opening project files should be done through Android's document picker; direct access to arbitrary filesystem paths is not available to the app.
+
+The existing editor UI is desktop-oriented and has not been redesigned for touchscreens. Android packaging/builds should be treated as experimental until built and exercised against both ABI kits and physical devices.
+
+## macOS
 - Download and install [Xcode](https://apps.apple.com/us/app/xcode/id497799835) from the App Store.
 - Download and install Python 3 from [here](https://www.python.org/downloads/) or from a package manager such as [Homebrew](https://brew.sh/) or [MacPorts](https://www.macports.org).
 - In Terminal, run the command `python3 -m pip install pytz`.

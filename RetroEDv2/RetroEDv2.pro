@@ -231,6 +231,18 @@ FORMS += \
 TARGET = RetroED
 VERSION = 2.0.0
 
+# Qt's Android mkspec selects the ABI (arm64-v8a or armeabi-v7a) from the
+# configured Qt kit. Keep the package settings here so the same project can be
+# built for both 32-bit and 64-bit ARM Android kits.
+android {
+    ANDROID_PACKAGE_SOURCE_DIR = $$PWD/android
+    ANDROID_ABIS = arm64-v8a armeabi-v7a
+    ANDROID_MIN_SDK_VERSION = 23
+    ANDROID_TARGET_SDK_VERSION = 28
+    ANDROID_EXTRA_LIBS +=
+    QT += androidextras
+}
+
 # Default rules for deployment.
 qnx: target.path = /tmp/$${TARGET}/bin
 else: unix:!android: target.path = /opt/$${TARGET}/bin
